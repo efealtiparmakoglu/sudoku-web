@@ -128,9 +128,24 @@ export function candidates(grid      , cell        )           {
   return out;
 }
 
+function validClues(grid      )          {
+  if (grid.length !== 81) return false;
+  for (let unit = 0; unit < 27; unit++) {
+    const seen = new Set        ();
+    for (const cell of unitCells(unit)) {
+      const digit = grid[cell];
+      if (digit === 0) continue;
+      if (!Number.isInteger(digit) || digit < 1 || digit > 9 || seen.has(digit)) return false;
+      seen.add(digit);
+    }
+  }
+  return true;
+}
+
 /** Solve with constraint-friendly backtracking; returns the solution or
  * null. `randomize` shuffles digit order (used by the generator). */
 export function solve(input      , randomize = false, rng               = Math.random)              {
+  if (!validClues(input)) return null;
   const grid = [...input];
   const order = randomOrderCells(grid);
   return backtrack(grid, order, 0, randomize, rng);
@@ -187,6 +202,7 @@ function shuffle   (list     , rng              )      {
 
 /** Count solutions up to `limit` (used for uniqueness). */
 export function countSolutions(input      , limit = 2)         {
+  if (!validClues(input)) return 0;
   const grid = [...input];
   let count = 0;
   const walk = ()       => {
@@ -298,16 +314,8 @@ export function autoNotes(grid      , cell        )           {
 
 /** True when the grid is completely and correctly filled. */
 export function isSolved(grid      , solution       )          {
-  if (grid.some((v) => v === 0)) return false;
-  if (solution) return grid.every((v, i) => v === solution[i]);
-  for (let unit = 0; unit < 27; unit++) {
-    const seen = new Set        ();
-    for (const cell of unitCells(unit)) {
-      seen.add(grid[cell]          );
-    }
-    if (seen.size !== 9) return false;
-  }
-  return true;
+  if (!validClues(grid) || grid.includes(0)) return false;
+  return !solution || grid.every((v, i) => v === solution[i]);
 }
 
 export function unitCells(unit        )           {

@@ -42,9 +42,24 @@ export function candidates(grid: Grid, cell: number): number[] {
   return out;
 }
 
+function validClues(grid: Grid): boolean {
+  if (grid.length !== 81) return false;
+  for (let unit = 0; unit < 27; unit++) {
+    const seen = new Set<number>();
+    for (const cell of unitCells(unit)) {
+      const digit = grid[cell];
+      if (digit === 0) continue;
+      if (!Number.isInteger(digit) || digit < 1 || digit > 9 || seen.has(digit)) return false;
+      seen.add(digit);
+    }
+  }
+  return true;
+}
+
 /** Solve with constraint-friendly backtracking; returns the solution or
  * null. `randomize` shuffles digit order (used by the generator). */
 export function solve(input: Grid, randomize = false, rng: () => number = Math.random): Grid | null {
+  if (!validClues(input)) return null;
   const grid = [...input];
   const order = randomOrderCells(grid);
   return backtrack(grid, order, 0, randomize, rng);
@@ -101,6 +116,7 @@ function shuffle<T>(list: T[], rng: () => number): T[] {
 
 /** Count solutions up to `limit` (used for uniqueness). */
 export function countSolutions(input: Grid, limit = 2): number {
+  if (!validClues(input)) return 0;
   const grid = [...input];
   let count = 0;
   const walk = (): void => {
@@ -212,16 +228,8 @@ export function autoNotes(grid: Grid, cell: number): number[] {
 
 /** True when the grid is completely and correctly filled. */
 export function isSolved(grid: Grid, solution?: Grid): boolean {
-  if (grid.some((v) => v === 0)) return false;
-  if (solution) return grid.every((v, i) => v === solution[i]);
-  for (let unit = 0; unit < 27; unit++) {
-    const seen = new Set<number>();
-    for (const cell of unitCells(unit)) {
-      seen.add(grid[cell] as number);
-    }
-    if (seen.size !== 9) return false;
-  }
-  return true;
+  if (!validClues(grid) || grid.includes(0)) return false;
+  return !solution || grid.every((v, i) => v === solution[i]);
 }
 
 export function unitCells(unit: number): number[] {
