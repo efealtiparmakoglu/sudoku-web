@@ -109,3 +109,18 @@ test("units: 27 units of 9 cells, peers have 20 members", () => {
   assert.equal(count, 27);
   assert.equal(peersOf(40).length, 20);
 });
+
+test("invalid clues never produce a solution or a uniqueness claim", () => {
+  const solved = fromLine(EASY_SOLUTION_LINE);
+  const conflict = [...solved];
+  conflict[0] = conflict[1];
+  for (const grid of [conflict, solved.slice(1), [10, ...solved.slice(1)], [-1, ...solved.slice(1)]]) {
+    assert.equal(solve(grid), null);
+    assert.equal(countSolutions(grid), 0);
+    assert.equal(isSolved(grid, grid), false);
+  }
+  conflict[80] = 0;
+  assert.equal(countSolutions(conflict), 0);
+  assert.equal(solve(conflict), null);
+  assert.equal(countSolutions(solved), 1);
+});
